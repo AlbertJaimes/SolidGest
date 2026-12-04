@@ -1,0 +1,501 @@
+/* ============================================
+   SOLIDGEST — SISTEMA DE DISEÑO (v2)
+   Ruta: puntos-acopio-frontend/css/styles.css
+
+   Idea de diseño: "tablón de avisos". La plataforma sirve para
+   decirle a la gente QUÉ se necesita y DÓNDE llevarlo, así que la
+   interfaz se parece a un tablón/boletín: bordes finos, esquinas
+   casi rectas, etiquetas pequeñas en mayúscula, numeración, y
+   "fichas" con una franja de color según la prioridad.
+   Se evitan a propósito las sombras difusas, los círculos de
+   colores y las tarjetas con muchas esquinas redondeadas, que son
+   lo que hace que una página se sienta genérica.
+   ============================================ */
+
+:root {
+    /* Paleta (se conserva la que ya definimos) */
+    --color-teal: #1B3A3F;
+    --color-teal-oscuro: #12282C;
+    --color-ambar: #E2A33B;
+    --color-ambar-oscuro: #C88A28;
+    --color-salvia: #4C7A63;
+    --color-urgente: #B5432E;      /* SOLO prioridad urgente / acciones destructivas */
+    --color-fondo: #EFF2F0;
+    --color-texto: #17242A;
+    --color-texto-suave: #4A5A5E;
+
+    /* Nuevos tokens: superficies y líneas */
+    --color-papel: #F7F5EF;        /* fondo cálido para secciones alternas de la landing */
+    --color-linea: #D3D9D5;        /* bordes finos, reemplazan a las sombras */
+    --color-linea-fuerte: #17242A; /* borde "tinta" para elementos destacados */
+
+    /* Tipografía */
+    --fuente-titulo: 'Archivo', sans-serif;
+    --fuente-cuerpo: 'Source Serif 4', serif;
+
+    /* Forma: esquinas casi rectas, mismas en todo el sitio */
+    --radio-base: 6px;
+    --radio-chico: 4px;
+
+    /* Sombra "dura" (offset sin difuminar) usada solo en hover de fichas */
+    --sombra-dura: 4px 4px 0 var(--color-teal);
+}
+
+* { box-sizing: border-box; }
+
+body {
+    font-family: var(--fuente-cuerpo);
+    font-size: 1.02rem;
+    color: var(--color-texto);
+    background-color: var(--color-fondo);
+    margin: 0;
+    -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, h4, h5, .navbar-brand {
+    font-family: var(--fuente-titulo);
+    font-weight: 700;
+    color: var(--color-teal);
+    letter-spacing: -0.01em;
+}
+
+p {
+    line-height: 1.7;
+    color: var(--color-texto-suave);
+    max-width: 65ch;
+}
+
+a { color: var(--color-teal); }
+
+/* Foco visible y consistente (accesibilidad con teclado) */
+:focus-visible {
+    outline: 3px solid var(--color-ambar);
+    outline-offset: 2px;
+}
+
+/* Sobrescribimos el gris "text-muted" de Bootstrap con nuestro gris */
+.text-muted { color: var(--color-texto-suave) !important; }
+
+/* ============================================
+   ETIQUETA DE SECCIÓN ("eyebrow")
+   Pequeño texto en mayúscula con un cuadrado ámbar. Se repite en
+   todas las secciones y da identidad de "boletín".
+   ============================================ */
+.eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    font-family: var(--fuente-titulo);
+    font-weight: 700;
+    font-size: 0.74rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--color-teal);
+    margin-bottom: 0.9rem;
+}
+.eyebrow::before {
+    content: "";
+    width: 9px;
+    height: 9px;
+    background: var(--color-ambar);
+}
+
+/* ============================================
+   BOTONES
+   ============================================ */
+.btn { border-radius: var(--radio-base); }
+
+.btn-acento {
+    background-color: var(--color-ambar);
+    border: 2px solid var(--color-ambar);
+    color: var(--color-teal-oscuro);
+    font-family: var(--fuente-titulo);
+    font-weight: 700;
+    padding: 0.6rem 1.35rem;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+.btn-acento:hover,
+.btn-acento:focus-visible {
+    background-color: var(--color-ambar-oscuro);
+    border-color: var(--color-ambar-oscuro);
+    color: var(--color-teal-oscuro);
+}
+.btn-acento:active { background-color: var(--color-ambar-oscuro) !important; border-color: var(--color-ambar-oscuro) !important; color: var(--color-teal-oscuro) !important; }
+
+.btn-outline-hero {
+    border: 2px solid var(--color-teal);
+    color: var(--color-teal);
+    font-family: var(--fuente-titulo);
+    font-weight: 700;
+    padding: 0.6rem 1.35rem;
+    background: transparent;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+.btn-outline-hero:hover,
+.btn-outline-hero:focus-visible {
+    background-color: var(--color-teal);
+    color: #fff;
+}
+
+/* IMPORTANTE: los botones "btn-sm" de Bootstrap no reducían nuestro
+   padding grande, y por eso los botones de ícono se veían inflados.
+   Aquí definimos el tamaño pequeño de forma explícita. */
+.btn-sm.btn-acento,
+.btn-sm.btn-outline-hero {
+    padding: 0.32rem 0.8rem;
+    font-size: 0.85rem;
+    border-width: 1.5px;
+}
+
+/* Botón peligroso: reemplaza el rojo por defecto de Bootstrap */
+.btn-outline-danger {
+    --bs-btn-color: var(--color-urgente);
+    --bs-btn-border-color: var(--color-urgente);
+    --bs-btn-hover-bg: var(--color-urgente);
+    --bs-btn-hover-border-color: var(--color-urgente);
+    --bs-btn-active-bg: var(--color-urgente);
+    --bs-btn-active-border-color: var(--color-urgente);
+    font-family: var(--fuente-titulo);
+    font-weight: 700;
+    border-width: 1.5px;
+}
+
+/* ============================================
+   FORMULARIOS
+   ============================================ */
+.form-label {
+    font-family: var(--fuente-titulo);
+    font-weight: 600;
+    font-size: 0.82rem;
+    letter-spacing: 0.01em;
+    color: var(--color-texto);
+    margin-bottom: 0.3rem;
+}
+.form-control, .form-select {
+    border-radius: var(--radio-base);
+    border: 1px solid #B9C2BD;
+    padding: 0.55rem 0.75rem;
+    font-family: var(--fuente-cuerpo);
+    color: var(--color-texto);
+}
+.form-control:focus, .form-select:focus {
+    border-color: var(--color-teal);
+    box-shadow: 0 0 0 3px rgba(226, 163, 59, 0.35);
+}
+.form-control::placeholder { color: #7B898C; }
+.form-check-input:checked {
+    background-color: var(--color-teal);
+    border-color: var(--color-teal);
+}
+
+/* ============================================
+   NAVBAR (landing)
+   Fondo sólido con una línea inferior; sin vidrio ni sombra.
+   ============================================ */
+.navbar-custom {
+    background-color: var(--color-fondo);
+    border-bottom: 1px solid var(--color-linea);
+    padding: 0.8rem 0;
+}
+.navbar-brand {
+    font-size: 1.25rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+.navbar-brand i { color: var(--color-ambar); }
+.nav-link {
+    font-family: var(--fuente-titulo);
+    font-weight: 600;
+    font-size: 0.95rem;
+    color: var(--color-teal) !important;
+}
+.nav-link:hover { text-decoration: underline; text-decoration-color: var(--color-ambar); text-decoration-thickness: 3px; text-underline-offset: 6px; }
+
+/* ============================================
+   HERO
+   Izquierda: mensaje. Derecha: "tablero" con las necesidades
+   reales más urgentes (se llena desde home.js con datos de la API).
+   ============================================ */
+.hero {
+    padding: 130px 0 80px;
+    background: var(--color-fondo);
+}
+.hero-titulo {
+    font-size: clamp(2.3rem, 4.6vw, 3.6rem);
+    line-height: 1.06;
+    font-weight: 800;
+    margin-bottom: 1.3rem;
+}
+/* Subrayado ámbar "marcador" sobre la frase clave del título */
+.hero-titulo mark {
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+    background: linear-gradient(transparent 62%, rgba(226, 163, 59, 0.55) 62%);
+    color: inherit;
+    padding: 0 0.1em;
+}
+.hero-texto { font-size: 1.15rem; margin-bottom: 2rem; }
+.hero-botones { display: flex; gap: 0.9rem; flex-wrap: wrap; margin-bottom: 2.4rem; }
+
+.hero-stat {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.7rem;
+    border-top: 2px solid var(--color-linea-fuerte);
+    padding-top: 0.9rem;
+}
+.hero-stat-numero {
+    font-family: var(--fuente-titulo);
+    font-size: 2.6rem;
+    font-weight: 800;
+    line-height: 1;
+    color: var(--color-teal);
+}
+.hero-stat-texto { font-family: var(--fuente-titulo); font-weight: 600; font-size: 0.9rem; color: var(--color-texto-suave); }
+
+/* --- Tablero de necesidades --- */
+.tablero {
+    background: #fff;
+    border: 2px solid var(--color-linea-fuerte);
+    border-radius: var(--radio-base);
+    box-shadow: 8px 8px 0 var(--color-ambar);
+}
+.tablero-cabecera {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.9rem 1.2rem;
+    background: var(--color-teal);
+    color: #fff;
+    font-family: var(--fuente-titulo);
+    font-weight: 700;
+    font-size: 0.8rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    border-radius: 4px 4px 0 0;
+}
+/* Puntito que parpadea: indica que son datos en vivo */
+.tablero-vivo {
+    display: inline-flex; align-items: center; gap: 0.5rem;
+    font-size: 0.72rem; color: rgba(255,255,255,0.8);
+}
+.tablero-vivo::before {
+    content: ""; width: 8px; height: 8px; border-radius: 50%;
+    background: #7BD3A0; animation: pulso 1.8s ease-in-out infinite;
+}
+@keyframes pulso { 0%,100% { opacity: 1 } 50% { opacity: 0.3 } }
+@media (prefers-reduced-motion: reduce) { .tablero-vivo::before { animation: none; } }
+
+.ficha {
+    display: grid;
+    grid-template-columns: 6px 1fr auto;
+    gap: 1rem;
+    align-items: center;
+    padding: 0.95rem 1.2rem 0.95rem 0;
+    border-bottom: 1px solid var(--color-linea);
+}
+.ficha:last-child { border-bottom: none; }
+/* Franja de color a la izquierda = prioridad */
+.ficha-franja { align-self: stretch; background: var(--color-texto-suave); }
+.ficha-franja.p-urgente { background: var(--color-urgente); }
+.ficha-franja.p-alta { background: var(--color-ambar-oscuro); }
+.ficha-franja.p-media { background: var(--color-salvia); }
+.ficha-nombre { font-family: var(--fuente-titulo); font-weight: 700; color: var(--color-teal); line-height: 1.25; margin: 0; }
+.ficha-punto { font-size: 0.85rem; color: var(--color-texto-suave); margin: 0.1rem 0 0; line-height: 1.4; }
+.ficha-cantidad { font-family: var(--fuente-titulo); font-weight: 800; font-size: 1.05rem; color: var(--color-texto); text-align: right; white-space: nowrap; }
+.ficha-cantidad small { display: block; font-weight: 700; font-size: 0.68rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--color-texto-suave); }
+.tablero-vacio { padding: 2rem 1.4rem; text-align: center; color: var(--color-texto-suave); }
+.tablero-pie { padding: 0.8rem 1.2rem; border-top: 2px solid var(--color-linea-fuerte); font-family: var(--fuente-titulo); font-weight: 700; font-size: 0.88rem; }
+.tablero-pie a { text-decoration: none; }
+.tablero-pie a:hover { text-decoration: underline; }
+
+@media (max-width: 991px) {
+    .hero { padding-top: 100px; }
+    .tablero { box-shadow: 5px 5px 0 var(--color-ambar); }
+}
+
+/* ============================================
+   CÓMO FUNCIONA — pasos numerados separados por líneas
+   (ya no son tarjetas con borde de color arriba)
+   ============================================ */
+.seccion-como-funciona {
+    padding: 90px 0;
+    background: var(--color-papel);
+    border-top: 1px solid var(--color-linea);
+    border-bottom: 1px solid var(--color-linea);
+}
+.seccion-titulo {
+    font-size: clamp(1.8rem, 3vw, 2.5rem);
+    font-weight: 800;
+    line-height: 1.12;
+    margin-bottom: 0.6rem;
+}
+.pasos { display: grid; grid-template-columns: repeat(3, 1fr); margin-top: 3rem; border-top: 2px solid var(--color-linea-fuerte); }
+.paso {
+    padding: 1.8rem 2rem 0.5rem 0;
+}
+.paso + .paso { padding-left: 2rem; border-left: 1px solid var(--color-linea); }
+.paso-numero {
+    display: block;
+    font-family: var(--fuente-titulo);
+    font-weight: 800;
+    font-size: 3.4rem;
+    line-height: 1;
+    color: var(--color-ambar);
+    margin-bottom: 0.9rem;
+}
+.paso-titulo { font-size: 1.25rem; margin-bottom: 0.6rem; }
+@media (max-width: 767px) {
+    .pasos { grid-template-columns: 1fr; }
+    .paso, .paso + .paso { padding: 1.5rem 0; border-left: none; border-bottom: 1px solid var(--color-linea); }
+}
+
+/* ============================================
+   MAPA + LISTADO
+   ============================================ */
+.seccion-mapa-completo { padding: 90px 0; background: #fff; }
+.mapa-completo-wrapper {
+    border: 2px solid var(--color-linea-fuerte);
+    border-radius: var(--radio-base);
+    overflow: hidden;
+}
+.mapa-completo { height: 540px; width: 100%; }
+
+.lista-puntos { max-height: 540px; overflow-y: auto; padding-right: 6px; }
+
+/* Cada punto de la lista: ficha plana con franja a la izquierda */
+.punto-item {
+    background: #fff;
+    border: 1px solid var(--color-linea);
+    border-left: 5px solid var(--color-teal);
+    border-radius: var(--radio-base);
+    padding: 1rem 1.2rem;
+    margin-bottom: 0.8rem;
+    cursor: pointer;
+    transition: transform 0.12s ease, box-shadow 0.12s ease, border-color 0.12s ease;
+}
+.punto-item:hover, .punto-item.activo {
+    transform: translate(-2px, -2px);
+    box-shadow: var(--sombra-dura);
+    border-color: var(--color-teal);
+    border-left-color: var(--color-ambar);
+}
+.punto-item-nombre { font-family: var(--fuente-titulo); font-weight: 700; color: var(--color-teal); margin-bottom: 0.2rem; line-height: 1.25; }
+.punto-item-direccion { font-size: 0.9rem; color: var(--color-texto-suave); margin-bottom: 0; line-height: 1.45; }
+.punto-item-badge {
+    display: inline-block;
+    font-size: 0.7rem;
+    font-family: var(--fuente-titulo);
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 0.2rem 0.5rem;
+    border-radius: var(--radio-chico);
+    background: rgba(76, 122, 99, 0.14);
+    color: #2F5A45;
+    margin-top: 0.55rem;
+}
+/* Badge de prioridad dentro del modal público: mismos colores funcionales */
+.badge-prioridad-urgente { background: var(--color-urgente) !important; color: #fff !important; }
+.badge-prioridad-alta { background: var(--color-ambar) !important; color: var(--color-teal-oscuro) !important; }
+.badge-prioridad-media, .badge-prioridad-baja { background: #E1E6E3 !important; color: var(--color-texto-suave) !important; }
+
+/* ============================================
+   MODAL de detalle
+   ============================================ */
+.modal-content { border: 2px solid var(--color-linea-fuerte); border-radius: var(--radio-base); }
+.modal-header { border-bottom: 1px solid var(--color-linea); }
+.modal-title { font-family: var(--fuente-titulo); font-weight: 700; color: var(--color-teal); }
+.horario-dia { color: var(--color-texto); }
+
+/* ============================================
+   FOOTER
+   ============================================ */
+.footer-custom { background: var(--color-teal-oscuro); color: rgba(255,255,255,0.85); padding: 56px 0 40px; }
+.footer-marca { font-family: var(--fuente-titulo); font-weight: 800; font-size: 1.3rem; color: #fff; margin-bottom: 0.5rem; display: flex; align-items: center; gap: 0.5rem; }
+.footer-marca i { color: var(--color-ambar); }
+.footer-texto { font-size: 0.92rem; color: rgba(255,255,255,0.72); max-width: 46ch; }
+.footer-link { color: var(--color-ambar); font-family: var(--fuente-titulo); font-weight: 700; text-decoration: none; }
+.footer-link:hover { text-decoration: underline; }
+.footer-linea { border-top: 1px solid rgba(255,255,255,0.15); margin-top: 2rem; padding-top: 1.2rem; font-size: 0.82rem; color: rgba(255,255,255,0.55); }
+
+/* ============================================
+   PÁGINAS DE AUTENTICACIÓN
+   Dos columnas: panel de marca (teal) + formulario.
+   ============================================ */
+.pagina-auth {
+    background: var(--color-fondo);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 32px 16px;
+}
+.auth-wrapper { width: 100%; max-width: 920px; }
+.auth-wrapper:has(.auth-card-ancha) { max-width: 1040px; }
+
+.auth-card {
+    display: grid;
+    grid-template-columns: 5fr 7fr;
+    background: #fff;
+    border: 2px solid var(--color-linea-fuerte);
+    border-radius: var(--radio-base);
+    box-shadow: 8px 8px 0 var(--color-ambar);
+    overflow: hidden;
+    padding: 0;
+}
+/* Panel izquierdo de marca */
+.auth-lado {
+    background: var(--color-teal);
+    color: #fff;
+    padding: 2.4rem 2.2rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 2rem;
+}
+.auth-lado .auth-marca { color: #fff; margin: 0; }
+.auth-lado-frase { font-family: var(--fuente-titulo); font-weight: 800; font-size: 1.7rem; line-height: 1.15; color: #fff; margin: 0; }
+.auth-lado-frase mark { background: none; color: var(--color-ambar); padding: 0; }
+.auth-lado-nota { font-size: 0.88rem; color: rgba(255,255,255,0.72); margin: 0; }
+/* Cuerpo derecho */
+.auth-cuerpo { padding: 2.4rem 2.4rem 2rem; }
+
+.auth-marca {
+    display: inline-flex; align-items: center; gap: 0.5rem;
+    font-family: var(--fuente-titulo); font-weight: 800; font-size: 1.2rem;
+    color: var(--color-teal); text-decoration: none; margin-bottom: 1.5rem;
+}
+.auth-marca i { color: var(--color-ambar); }
+.auth-titulo { font-size: 1.7rem; font-weight: 800; margin-bottom: 0.4rem; }
+.auth-subtitulo { color: var(--color-texto-suave); font-size: 0.95rem; margin-bottom: 1.6rem; max-width: none; }
+.auth-seccion-titulo { max-width: none; font-family: var(--fuente-titulo); font-weight: 700; font-size: 0.74rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--color-teal); margin: 1.4rem 0 0.8rem; padding-bottom: 0.4rem; border-bottom: 1px solid var(--color-linea); }
+.auth-pie { text-align: center; font-size: 0.9rem; margin: 1.1rem 0 0; max-width: none; }
+.auth-pie a { color: var(--color-teal); font-weight: 700; text-decoration: underline; text-decoration-color: var(--color-ambar); text-decoration-thickness: 2px; text-underline-offset: 3px; }
+
+@media (max-width: 767px) {
+    .auth-card { grid-template-columns: 1fr; box-shadow: 5px 5px 0 var(--color-ambar); }
+    .auth-lado { padding: 1.4rem; gap: 1rem; }
+    .auth-lado-frase { font-size: 1.25rem; }
+    .auth-lado-nota { display: none; }
+    .auth-cuerpo { padding: 1.6rem 1.3rem; }
+}
+
+/* ============================================
+   TOASTS (js/dialogs.js)
+   ============================================ */
+.zona-toasts { position: fixed; right: 1rem; bottom: 1rem; z-index: 2000; display: flex; flex-direction: column; gap: 0.6rem; max-width: min(380px, calc(100vw - 2rem)); }
+.toast-sg {
+    display: flex; align-items: flex-start; gap: 0.7rem;
+    background: #fff; border: 2px solid var(--color-linea-fuerte); border-left-width: 6px;
+    border-radius: var(--radio-base); padding: 0.75rem 1rem;
+    box-shadow: 4px 4px 0 rgba(23, 36, 42, 0.18);
+    font-size: 0.93rem; color: var(--color-texto);
+    animation: entra-toast 0.2s ease-out;
+}
+.toast-sg i { font-size: 1.1rem; margin-top: 0.1rem; }
+.toast-sg-ok { border-left-color: var(--color-salvia); } .toast-sg-ok i { color: var(--color-salvia); }
+.toast-sg-error { border-left-color: var(--color-urgente); } .toast-sg-error i { color: var(--color-urgente); }
+.toast-sg-info { border-left-color: var(--color-ambar); } .toast-sg-info i { color: var(--color-ambar-oscuro); }
+@keyframes entra-toast { from { opacity: 0; transform: translateY(8px); } }

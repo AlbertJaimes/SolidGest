@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panel del responsable | SolidGest</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../css/styles.css">
+    <link rel="stylesheet" href="../css/dashboard.css">
+</head>
+<body class="pagina-dashboard">
+
+    <!-- ============================================ -->
+    <!-- SIDEBAR -->
+    <!-- ============================================ -->
+    <aside class="dash-sidebar">
+        <div class="dash-marca">
+            <i class="bi bi-droplet-fill"></i> SolidGest
+        </div>
+
+        <nav class="dash-nav">
+            <button class="dash-nav-item activo" data-seccion="mi-punto">
+                <i class="bi bi-geo-alt"></i> Mi Punto
+            </button>
+            <button class="dash-nav-item" data-seccion="inventario">
+                <i class="bi bi-box-seam"></i> Inventario
+            </button>
+            <button class="dash-nav-item" data-seccion="necesidades">
+                <i class="bi bi-clipboard2-heart"></i> Necesidades
+            </button>
+            <button class="dash-nav-item" data-seccion="notificaciones">
+                <i class="bi bi-bell"></i> Notificaciones
+                <span id="badgeNotificaciones" class="dash-badge d-none">0</span>
+            </button>
+            <button class="dash-nav-item" data-seccion="informes">
+                <i class="bi bi-file-earmark-pdf"></i> Informes
+            </button>
+        </nav>
+
+        <button id="btnCerrarSesion" class="dash-logout">
+            <i class="bi bi-box-arrow-right"></i> Cerrar sesión
+        </button>
+    </aside>
+
+    <!-- ============================================ -->
+    <!-- CONTENIDO PRINCIPAL -->
+    <!-- ============================================ -->
+    <div class="dash-contenido">
+
+        <header class="dash-topbar">
+            <button class="dash-toggle-sidebar d-lg-none" id="btnToggleSidebar">
+                <i class="bi bi-list"></i>
+            </button>
+            <div class="dash-topbar-usuario">
+                <span id="nombreUsuario">Cargando...</span>
+                <div class="dash-avatar"><i class="bi bi-person-fill"></i></div>
+            </div>
+        </header>
+
+        <main class="dash-main">
+
+            <!-- Cada sección vive oculta hasta que el sidebar la activa.
+                 El contenido real de cada una lo agregamos en los siguientes pasos -->
+
+            <section id="seccion-mi-punto" class="dash-seccion">
+                <h1 class="dash-titulo-seccion">Mi Punto de Acopio</h1>
+                <p class="dash-subtitulo">Tus datos de contacto y el horario que los ciudadanos ven en el mapa.</p>
+                <div id="contenidoMiPunto">
+                    <p class="estado-cargando">Cargando...</p>
+                </div>
+            </section>
+
+            <section id="seccion-inventario" class="dash-seccion d-none">
+                <h1 class="dash-titulo-seccion">Inventario</h1>
+                <p class="dash-subtitulo">Registra entradas, salidas y ajustes. El equivalente se calcula solo.</p>
+                <div id="contenidoInventario">
+                    <p class="estado-cargando">Cargando...</p>
+                </div>
+            </section>
+
+            <section id="seccion-necesidades" class="dash-seccion d-none">
+                <h1 class="dash-titulo-seccion">Necesidades</h1>
+                <p class="dash-subtitulo">Publica lo que le falta a tu punto y su prioridad.</p>
+                <div id="contenidoNecesidades">
+                    <p class="estado-cargando">Cargando...</p>
+                </div>
+            </section>
+
+            <section id="seccion-notificaciones" class="dash-seccion d-none">
+                <h1 class="dash-titulo-seccion">Notificaciones</h1>
+                <p class="dash-subtitulo">Novedades sobre tu cuenta y tus propuestas de suministro.</p>
+                <div id="contenidoNotificaciones">
+                    <p class="estado-cargando">Cargando...</p>
+                </div>
+            </section>
+
+            <section id="seccion-informes" class="dash-seccion d-none">
+                <h1 class="dash-titulo-seccion">Informes</h1>
+                <p class="dash-subtitulo">Descarga reportes en PDF para compartir o archivar.</p>
+                <div id="contenidoInformes">
+                    <p class="estado-cargando">Cargando...</p>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="../js/dialogs.js"></script>
+    <script src="../js/config.js"></script>
+    <script src="../js/api.js"></script>
+    <script src="../js/dashboard-responsable.js"></script>
+</body>
+</html>

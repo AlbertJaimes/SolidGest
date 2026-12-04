@@ -1,0 +1,12 @@
+target
+.idea
+.settings
+.classpath
+.project
+.factorypath
+.apt_generated
+.springBeans
+.sts4-cache
+application-local.properties
+*.md
+.git
