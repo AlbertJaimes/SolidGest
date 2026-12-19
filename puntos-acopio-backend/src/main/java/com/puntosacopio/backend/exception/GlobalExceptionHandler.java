@@ -1,35 +1,108 @@
 package com.puntosacopio.backend.exception;
 
+import java.time.ZoneOffset;
+import java.time.format.DateTimeFormatter;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.stream.Collectors;
+
+import org.springframework.dao.DataAccessException;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
-import java.time.LocalDateTime;
-import java.util.LinkedHashMap;
-import java.util.Map;
+import com.puntosacopio.backend.util.FechaHora;
 
-// @RestControllerAdvice: le dice a Spring que esta clase intercepta
-// excepciones lanzadas por CUALQUIER @RestController de la aplicación,
-// antes de que lleguen a convertirse en el forward interno hacia /error
-// que nos estaba causando el problema del 403
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
-    // Capturamos específicamente RuntimeException, que es lo que lanzamos
-    // "a mano" en AuthService (credenciales inválidas, cuenta pendiente, etc.)
+    @ExceptionHandler(ApiException.class)
+    public ResponseEntity<Map<String, Object>> manejarApiException(ApiException ex) {
+        return respuesta(ex.getStatus(), ex.getMessage());
+    }
+
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    public ResponseEntity<Map<String, Object>> manejarValidacion(MethodArgumentNotValidException ex) {
+        String mensaje = ex.getBindingResult().getFieldErrors().stream()
+                .map(error -> error.getDefaultMessage())
+                .collect(Collectors.joining(". "));
+        if (mensaje.isBlank()) {
+            mensaje = "Revisa los datos enviados";
+        }
+        return respuesta(HttpStatus.BAD_REQUEST, mensaje);
+    }
+
+    @ExceptionHandler(HttpMessageNotReadableException.class)
+    public ResponseEntity<Map<String, Object>> manejarJsonInvalido(HttpMessageNotReadableException ex) {
+        return respuesta(HttpStatus.BAD_REQUEST, "El cuerpo de la petición no es válido");
+    }
+
+    @ExceptionHandler({DataIntegrityViolationException.class, DataAccessException.class})
+    public ResponseEntity<Map<String, Object>> manejarBaseDeDatos(DataAccessException ex) {
+        return respuesta(HttpStatus.INTERNAL_SERVER_ERROR, "No se pudo completar la operación");
+    }
+
     @ExceptionHandler(RuntimeException.class)
     public ResponseEntity<Map<String, Object>> manejarRuntimeException(RuntimeException ex) {
+        if (esErrorInterno(ex)) {
+            return respuesta(HttpStatus.INTERNAL_SERVER_ERROR, "Ocurrió un error interno");
+        }
 
-        // Armamos un cuerpo de respuesta JSON consistente y claro,
-        // en vez de la página de error genérica de Spring
+        String mensaje = ex.getMessage() == null ? "No se pudo completar la operación" : ex.getMessage();
+        return respuesta(clasificar(mensaje), mensaje);
+    }
+
+    @ExceptionHandler(Exception.class)
+    public ResponseEntity<Map<String, Object>> manejarExcepcion(Exception ex) {
+        return respuesta(HttpStatus.INTERNAL_SERVER_ERROR, "Ocurrió un error interno");
+    }
+
+    private HttpStatus clasificar(String mensaje) {
+        String texto = mensaje.toLowerCase();
+        if (texto.contains("credenciales inválidas")) {
+            return HttpStatus.UNAUTHORIZED;
+        }
+        if (texto.contains("pendiente de aprobación") || texto.contains("suspendida")
+                || texto.contains("no tienes permiso")) {
+            return HttpStatus.FORBIDDEN;
+        }
+        if (texto.contains("no encontrad") || texto.contains("no está disponible")
+                || texto.contains("aún no has registrado")) {
+            return HttpStatus.NOT_FOUND;
+        }
+        if (texto.contains("ya existe") || texto.contains("ya fue procesada")
+                || texto.contains("ya tienes un punto")) {
+            return HttpStatus.CONFLICT;
+        }
+        return HttpStatus.BAD_REQUEST;
+    }
+
+    private boolean esErrorInterno(RuntimeException ex) {
+        if (ex instanceof DataAccessException) {
+            return true;
+        }
+        String mensaje = ex.getMessage();
+        if (mensaje == null) {
+            return true;
+        }
+        String texto = mensaje.toLowerCase();
+        return texto.contains("could not execute")
+                || texto.contains("sql [")
+                || texto.contains("constraint")
+                || texto.contains("jdbc")
+                || texto.contains("hibernate");
+    }
+
+    private ResponseEntity<Map<String, Object>> respuesta(HttpStatus status, String mensaje) {
         Map<String, Object> body = new LinkedHashMap<>();
-        body.put("timestamp", LocalDateTime.now());
-        body.put("status", HttpStatus.UNAUTHORIZED.value()); // 401: el estándar correcto
-                                                                // para "credenciales inválidas"
-                                                                // o "cuenta no habilitada"
-        body.put("mensaje", ex.getMessage());
-
-        return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(body);
+        body.put("timestamp", FechaHora.ahoraUtc().atOffset(ZoneOffset.UTC)
+                .format(DateTimeFormatter.ISO_OFFSET_DATE_TIME));
+        body.put("status", status.value());
+        body.put("mensaje", mensaje);
+        return ResponseEntity.status(status).body(body);
     }
 }

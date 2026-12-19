@@ -7,7 +7,7 @@ import com.puntosacopio.backend.repository.*;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.time.LocalDateTime;
+import com.puntosacopio.backend.util.FechaHora;
 import java.util.List;
 
 @Service
@@ -72,6 +72,11 @@ public class NecesidadService {
             );
         }
 
+        if (request.getCantidadNecesaria() == null
+                || request.getCantidadNecesaria().compareTo(java.math.BigDecimal.ZERO) <= 0) {
+            throw new RuntimeException("La cantidad necesaria debe ser mayor que cero");
+        }
+
         PrioridadNecesidad prioridad;
         try {
             prioridad = request.getPrioridad() != null
@@ -88,8 +93,8 @@ public class NecesidadService {
         necesidad.setPrioridad(prioridad);
         necesidad.setEstado(EstadoNecesidad.ACTIVA);
         necesidad.setDescripcion(request.getDescripcion());
-        necesidad.setFechaCreacion(LocalDateTime.now());
-        necesidad.setFechaActualizacion(LocalDateTime.now());
+        necesidad.setFechaCreacion(FechaHora.ahoraUtc());
+        necesidad.setFechaActualizacion(FechaHora.ahoraUtc());
         necesidad = necesidadRepository.save(necesidad);
 
         // Nota: aquí, en la fase 10, agregaremos la creación de una
@@ -110,6 +115,11 @@ public class NecesidadService {
             throw new RuntimeException("Solo se pueden editar necesidades activas");
         }
 
+        if (request.getCantidadNecesaria() == null
+                || request.getCantidadNecesaria().compareTo(java.math.BigDecimal.ZERO) <= 0) {
+            throw new RuntimeException("La cantidad necesaria debe ser mayor que cero");
+        }
+
         necesidad.setCantidadNecesaria(request.getCantidadNecesaria());
         necesidad.setDescripcion(request.getDescripcion());
 
@@ -121,7 +131,7 @@ public class NecesidadService {
             }
         }
 
-        necesidad.setFechaActualizacion(LocalDateTime.now());
+        necesidad.setFechaActualizacion(FechaHora.ahoraUtc());
         necesidad = necesidadRepository.save(necesidad);
 
         return convertirADTO(necesidad);
@@ -133,7 +143,7 @@ public class NecesidadService {
     public void marcarCubierta(Long usuarioId, Long necesidadId) {
         Necesidad necesidad = buscarNecesidadDelResponsable(usuarioId, necesidadId);
         necesidad.setEstado(EstadoNecesidad.CUBIERTA);
-        necesidad.setFechaActualizacion(LocalDateTime.now());
+        necesidad.setFechaActualizacion(FechaHora.ahoraUtc());
         necesidadRepository.save(necesidad);
     }
 
@@ -143,7 +153,7 @@ public class NecesidadService {
     public void cancelar(Long usuarioId, Long necesidadId) {
         Necesidad necesidad = buscarNecesidadDelResponsable(usuarioId, necesidadId);
         necesidad.setEstado(EstadoNecesidad.CANCELADA);
-        necesidad.setFechaActualizacion(LocalDateTime.now());
+        necesidad.setFechaActualizacion(FechaHora.ahoraUtc());
         necesidadRepository.save(necesidad);
     }
 

@@ -8,7 +8,7 @@ import org.springframework.transaction.annotation.Transactional;
 import com.puntosacopio.backend.entity.TipoNotificacion;
 
 
-import java.time.LocalDateTime;
+import com.puntosacopio.backend.util.FechaHora;
 import java.util.List;
 
 @Service
@@ -60,13 +60,13 @@ public class SolicitudRegistroService {
         // Activamos al usuario solicitante: a partir de aquí ya puede iniciar sesión
         Usuario usuario = solicitud.getUsuario();
         usuario.setEstado(EstadoUsuario.ACTIVO);
-        usuario.setFechaActualizacion(LocalDateTime.now());
+        usuario.setFechaActualizacion(FechaHora.ahoraUtc());
         usuarioRepository.save(usuario);
 
         // Actualizamos la solicitud con el resultado de la revisión
         solicitud.setEstado(EstadoSolicitud.APROBADA);
         solicitud.setAdministrador(administrador);
-        solicitud.setFechaRespuesta(LocalDateTime.now());
+        solicitud.setFechaRespuesta(FechaHora.ahoraUtc());
         solicitudRegistroRepository.save(solicitud);
         
 
@@ -109,13 +109,13 @@ public class SolicitudRegistroService {
         // ya no queda libre para que alguien más intente registrarse con él
         Usuario usuario = solicitud.getUsuario();
         usuario.setEstado(EstadoUsuario.SUSPENDIDO);
-        usuario.setFechaActualizacion(LocalDateTime.now());
+        usuario.setFechaActualizacion(FechaHora.ahoraUtc());
         usuarioRepository.save(usuario);
 
         solicitud.setEstado(EstadoSolicitud.RECHAZADA);
         solicitud.setAdministrador(administrador);
         solicitud.setObservacionAdmin(observacion);
-        solicitud.setFechaRespuesta(LocalDateTime.now());
+        solicitud.setFechaRespuesta(FechaHora.ahoraUtc());
         solicitudRegistroRepository.save(solicitud);
         
         notificacionService.crearNotificacion(

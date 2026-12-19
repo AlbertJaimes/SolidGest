@@ -10,7 +10,7 @@ import org.springframework.transaction.annotation.Transactional;
 import com.puntosacopio.backend.entity.TipoNotificacion;
 
 
-import java.time.LocalDateTime;
+import com.puntosacopio.backend.util.FechaHora;
 import java.util.List;
 
 @Service
@@ -66,7 +66,7 @@ public class SolicitudSuministroService {
         solicitud.setCategoria(categoria);
         solicitud.setDescripcion(request.getDescripcion());
         solicitud.setEstado(EstadoSolicitud.PENDIENTE);
-        solicitud.setFechaSolicitud(LocalDateTime.now());
+        solicitud.setFechaSolicitud(FechaHora.ahoraUtc());
         solicitud = solicitudRepository.save(solicitud);
 
         return convertirADTO(solicitud);
@@ -148,14 +148,14 @@ public class SolicitudSuministroService {
         // quién lo propuso originalmente — es información valiosa para
         // el historial y para reconocer la participación de los responsables
         suministro.setCreadoPor(solicitud.getUsuario());
-        suministro.setFechaCreacion(LocalDateTime.now());
-        suministro.setFechaActualizacion(LocalDateTime.now());
+        suministro.setFechaCreacion(FechaHora.ahoraUtc());
+        suministro.setFechaActualizacion(FechaHora.ahoraUtc());
         suministroRepository.save(suministro);
 
         // Actualizamos la solicitud con el resultado
         solicitud.setEstado(EstadoSolicitud.APROBADA);
         solicitud.setAdministrador(administrador);
-        solicitud.setFechaRespuesta(LocalDateTime.now());
+        solicitud.setFechaRespuesta(FechaHora.ahoraUtc());
         solicitud = solicitudRepository.save(solicitud);
 
         // Nota: en la fase 10 agregaremos aquí la notificación
@@ -190,7 +190,7 @@ public class SolicitudSuministroService {
         solicitud.setEstado(EstadoSolicitud.RECHAZADA);
         solicitud.setAdministrador(administrador);
         solicitud.setObservacionAdmin(observacion);
-        solicitud.setFechaRespuesta(LocalDateTime.now());
+        solicitud.setFechaRespuesta(FechaHora.ahoraUtc());
         solicitud = solicitudRepository.save(solicitud);
         
         notificacionService.crearNotificacion(

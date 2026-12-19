@@ -8,7 +8,7 @@ import com.puntosacopio.backend.repository.UnidadMedidaRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.time.LocalDateTime;
+import com.puntosacopio.backend.util.FechaHora;
 import java.util.List;
 
 @Service
@@ -61,7 +61,7 @@ public class UnidadMedidaService {
         unidad.setAbreviatura(request.getAbreviatura());
         unidad.setTipo(tipo);
         unidad.setActivo(true);
-        unidad.setFechaCreacion(LocalDateTime.now());
+        unidad.setFechaCreacion(FechaHora.ahoraUtc());
         unidad = unidadRepository.save(unidad);
 
         return convertirADTO(unidad);

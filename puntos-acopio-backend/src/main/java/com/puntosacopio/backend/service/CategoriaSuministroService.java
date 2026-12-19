@@ -7,7 +7,7 @@ import com.puntosacopio.backend.repository.CategoriaSuministroRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.time.LocalDateTime;
+import com.puntosacopio.backend.util.FechaHora;
 import java.util.List;
 
 @Service
@@ -52,8 +52,8 @@ public class CategoriaSuministroService {
         categoria.setNombre(request.getNombre());
         categoria.setDescripcion(request.getDescripcion());
         categoria.setActivo(true);
-        categoria.setFechaCreacion(LocalDateTime.now());
-        categoria.setFechaActualizacion(LocalDateTime.now());
+        categoria.setFechaCreacion(FechaHora.ahoraUtc());
+        categoria.setFechaActualizacion(FechaHora.ahoraUtc());
         categoria = categoriaRepository.save(categoria);
 
         return convertirADTO(categoria);
@@ -66,7 +66,7 @@ public class CategoriaSuministroService {
 
         categoria.setNombre(request.getNombre());
         categoria.setDescripcion(request.getDescripcion());
-        categoria.setFechaActualizacion(LocalDateTime.now());
+        categoria.setFechaActualizacion(FechaHora.ahoraUtc());
         categoria = categoriaRepository.save(categoria);
 
         return convertirADTO(categoria);
@@ -81,7 +81,7 @@ public class CategoriaSuministroService {
         CategoriaSuministro categoria = categoriaRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Categoría no encontrada"));
         categoria.setActivo(false);
-        categoria.setFechaActualizacion(LocalDateTime.now());
+        categoria.setFechaActualizacion(FechaHora.ahoraUtc());
         categoriaRepository.save(categoria);
     }
 
@@ -90,7 +90,7 @@ public class CategoriaSuministroService {
         CategoriaSuministro categoria = categoriaRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Categoría no encontrada"));
         categoria.setActivo(true);
-        categoria.setFechaActualizacion(LocalDateTime.now());
+        categoria.setFechaActualizacion(FechaHora.ahoraUtc());
         categoriaRepository.save(categoria);
     }
 

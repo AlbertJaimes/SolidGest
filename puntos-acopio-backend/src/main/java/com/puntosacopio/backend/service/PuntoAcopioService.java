@@ -15,7 +15,7 @@ import com.puntosacopio.backend.repository.UsuarioRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.time.LocalDateTime;
+import com.puntosacopio.backend.util.FechaHora;
 import java.util.List;
 import java.util.Optional;
 
@@ -115,8 +115,8 @@ public class PuntoAcopioService {
         // previamente por el administrador en la fase 5, así que no necesita
         // una segunda aprobación para su punto
         punto.setEstado(EstadoPunto.ACTIVO);
-        punto.setFechaCreacion(LocalDateTime.now());
-        punto.setFechaActualizacion(LocalDateTime.now());
+        punto.setFechaCreacion(FechaHora.ahoraUtc());
+        punto.setFechaActualizacion(FechaHora.ahoraUtc());
         punto = puntoAcopioRepository.save(punto);
 
         return convertirADTO(punto);
@@ -136,7 +136,7 @@ public class PuntoAcopioService {
         punto.setDescripcion(request.getDescripcion());
         punto.setTelefono(request.getTelefono());
         punto.setEmail(request.getEmail());
-        punto.setFechaActualizacion(LocalDateTime.now());
+        punto.setFechaActualizacion(FechaHora.ahoraUtc());
 
         Ubicacion ubicacion = punto.getUbicacion();
         ubicacion.setDireccion(request.getDireccion());

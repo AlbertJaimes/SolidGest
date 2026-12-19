@@ -13,7 +13,7 @@ import com.puntosacopio.backend.repository.UnidadMedidaRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.time.LocalDateTime;
+import com.puntosacopio.backend.util.FechaHora;
 import java.util.List;
 
 @Service
@@ -74,8 +74,8 @@ public class SuministroService {
         // creadoPor queda en null aquí: este método es exclusivo del administrador
         // creando directamente. Cuando implementemos SolicitudSuministro (fase 9),
         // ahí sí se asignará el usuario responsable que lo propuso originalmente
-        suministro.setFechaCreacion(LocalDateTime.now());
-        suministro.setFechaActualizacion(LocalDateTime.now());
+        suministro.setFechaCreacion(FechaHora.ahoraUtc());
+        suministro.setFechaActualizacion(FechaHora.ahoraUtc());
         suministro = suministroRepository.save(suministro);
 
         return convertirADTO(suministro);
@@ -86,7 +86,7 @@ public class SuministroService {
         Suministro suministro = suministroRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Suministro no encontrado"));
         suministro.setActivo(false);
-        suministro.setFechaActualizacion(LocalDateTime.now());
+        suministro.setFechaActualizacion(FechaHora.ahoraUtc());
         suministroRepository.save(suministro);
     }
 
@@ -95,7 +95,7 @@ public class SuministroService {
         Suministro suministro = suministroRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Suministro no encontrado"));
         suministro.setActivo(true);
-        suministro.setFechaActualizacion(LocalDateTime.now());
+        suministro.setFechaActualizacion(FechaHora.ahoraUtc());
         suministroRepository.save(suministro);
     }
 

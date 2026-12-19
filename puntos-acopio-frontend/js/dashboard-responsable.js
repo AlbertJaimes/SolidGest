@@ -405,6 +405,7 @@ async function cargarInventario() {
                     <div class="col-md-2">
                         <label class="form-label">Cantidad</label>
                         <input type="number" step="any" min="0" class="form-control" id="movCantidad" required>
+                        <div class="form-text">En entradas y salidas la cantidad debe ser mayor que cero. El ajuste sí puede quedar en cero.</div>
                     </div>
                     <div class="col-md-3">
                         <label class="form-label">Motivo</label>
@@ -607,8 +608,13 @@ function claseSegunTipo(tipo) {
 // Formatea una fecha ISO (la que manda el backend) a un formato
 // legible en español, sin depender de ninguna librería externa
 function formatearFecha(fechaIso) {
-    const fecha = new Date(fechaIso);
-    return fecha.toLocaleDateString("es-CO", {
+    if (!fechaIso) return "";
+    const texto = String(fechaIso);
+    const tieneZona = /(?:Z|[+-]\d{2}:\d{2})$/.test(texto);
+    const fecha = new Date(tieneZona ? texto : texto + "Z");
+    if (Number.isNaN(fecha.getTime())) return texto;
+    return fecha.toLocaleString("es-CO", {
+        timeZone: "America/Bogota",
         day: "2-digit", month: "2-digit", year: "numeric",
         hour: "2-digit", minute: "2-digit"
     });
@@ -643,7 +649,7 @@ async function cargarNecesidades() {
                     </div>
                     <div class="col-md-2">
                         <label class="form-label">Cantidad necesaria</label>
-                        <input type="number" step="any" min="0" class="form-control" id="necCantidad" required>
+                        <input type="number" step="any" min="0.01" class="form-control" id="necCantidad" required>
                     </div>
                     <div class="col-md-2">
                         <label class="form-label">Prioridad</label>

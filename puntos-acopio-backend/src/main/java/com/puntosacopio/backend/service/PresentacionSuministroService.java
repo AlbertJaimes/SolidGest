@@ -12,7 +12,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
-import java.time.LocalDateTime;
+import com.puntosacopio.backend.util.FechaHora;
 
 @Service
 public class PresentacionSuministroService {
@@ -57,7 +57,7 @@ public class PresentacionSuministroService {
                 request.getFactorConversion() != null ? request.getFactorConversion() : BigDecimal.ONE
         );
         presentacion.setActivo(true);
-        presentacion.setFechaCreacion(LocalDateTime.now());
+        presentacion.setFechaCreacion(FechaHora.ahoraUtc());
         presentacion = presentacionRepository.save(presentacion);
 
         return convertirADTO(presentacion);

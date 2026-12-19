@@ -9,7 +9,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
-import java.time.LocalDateTime;
+import com.puntosacopio.backend.util.FechaHora;
 import java.util.List;
 
 @Service
@@ -59,6 +59,9 @@ public class InventarioService {
                 .orElseThrow(() -> new RuntimeException("Presentación no encontrada"));
 
         // Convertimos el String del request al enum de Java
+        if (request.getTipo() == null || request.getTipo().isBlank()) {
+            throw new RuntimeException("Debes indicar el tipo de movimiento");
+        }
         TipoMovimiento tipo;
         try {
             tipo = TipoMovimiento.valueOf(request.getTipo().toUpperCase());
@@ -66,8 +69,15 @@ public class InventarioService {
             throw new RuntimeException("Tipo de movimiento inválido: " + request.getTipo());
         }
 
-        if (request.getCantidad() == null || request.getCantidad().compareTo(BigDecimal.ZERO) < 0) {
+        if (request.getCantidad() == null) {
             throw new RuntimeException("La cantidad debe ser un valor positivo");
+        }
+        if (tipo == TipoMovimiento.AJUSTE) {
+            if (request.getCantidad().compareTo(BigDecimal.ZERO) < 0) {
+                throw new RuntimeException("La cantidad de un ajuste no puede ser negativa");
+            }
+        } else if (request.getCantidad().compareTo(BigDecimal.ZERO) <= 0) {
+            throw new RuntimeException("La cantidad debe ser mayor que cero");
         }
 
         // Buscamos si ya existe un registro de Inventario para este punto + presentación.
@@ -83,7 +93,7 @@ public class InventarioService {
                     nuevo.setPresentacion(presentacion);
                     nuevo.setCantidad(BigDecimal.ZERO);
                     nuevo.setCantidadBase(BigDecimal.ZERO);
-                    nuevo.setFechaCreacion(LocalDateTime.now());
+                    nuevo.setFechaCreacion(FechaHora.ahoraUtc());
                     return nuevo;
                 });
 
@@ -124,7 +134,7 @@ public class InventarioService {
 
         inventario.setCantidad(nuevaCantidad);
         inventario.setCantidadBase(nuevaCantidadBase);
-        inventario.setFechaActualizacion(LocalDateTime.now());
+        inventario.setFechaActualizacion(FechaHora.ahoraUtc());
         inventario = inventarioRepository.save(inventario);
 
         // Registramos el movimiento como un hecho histórico e inmutable.
@@ -139,7 +149,7 @@ public class InventarioService {
         movimiento.setCantidadBase(request.getCantidad().multiply(presentacion.getFactorConversion()));
         movimiento.setMotivo(request.getMotivo());
         movimiento.setObservacion(request.getObservacion());
-        movimiento.setFechaMovimiento(LocalDateTime.now());
+        movimiento.setFechaMovimiento(FechaHora.ahoraUtc());
         movimientoRepository.save(movimiento);
 
         return convertirADTO(inventario);

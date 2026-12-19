@@ -4,11 +4,14 @@ import com.puntosacopio.backend.dto.NotificacionResponse;
 import com.puntosacopio.backend.entity.Notificacion;
 import com.puntosacopio.backend.entity.TipoNotificacion;
 import com.puntosacopio.backend.entity.Usuario;
+import com.puntosacopio.backend.exception.ApiException;
 import com.puntosacopio.backend.repository.NotificacionRepository;
+import com.puntosacopio.backend.util.FechaHora;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 
-import java.time.LocalDateTime;
 import java.util.List;
 
 @Service
@@ -37,24 +40,23 @@ public class NotificacionService {
         notificacion.setMensaje(mensaje);
         notificacion.setLeida(false);
         notificacion.setEnviadaEmail(false);
-        notificacion.setFechaCreacion(LocalDateTime.now());
+        notificacion.setFechaCreacion(FechaHora.ahoraUtc());
         notificacionRepository.save(notificacion);
 
-        // Intentamos enviar el correo, pero SIN dejar que un fallo de email
-        // tumbe la operación principal (aprobar una solicitud, por ejemplo).
-        // Si el envío fue exitoso, marcamos enviadaEmail=true y guardamos
-        // la fecha; si falla (ej: SMTP mal configurado), simplemente queda
-        // en false y seguimos — el usuario igual ve la notificación interna
-        try {
-            emailService.enviarCorreo(destinatario.getEmail(), titulo, mensaje);
-            notificacion.setEnviadaEmail(true);
-            notificacion.setFechaEnvioEmail(LocalDateTime.now());
-            notificacionRepository.save(notificacion);
-        } catch (Exception e) {
-            // No relanzamos la excepción: el email es un "extra", no debe
-            // romper el flujo principal de negocio (aprobar/rechazar, etc.)
-            System.err.println("No se pudo enviar el correo a " + destinatario.getEmail()
-                    + ": " + e.getMessage());
+        // El correo sale después de confirmar la transacción y en segundo plano.
+        // Así aprobar o rechazar no se queda esperando a Gmail.
+        Long notificacionId = notificacion.getId();
+        String email = destinatario.getEmail();
+        Runnable enviar = () -> emailService.enviarYMarcar(notificacionId, email, titulo, mensaje);
+        if (TransactionSynchronizationManager.isSynchronizationActive()) {
+            TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+                @Override
+                public void afterCommit() {
+                    enviar.run();
+                }
+            });
+        } else {
+            enviar.run();
         }
     }
 
@@ -74,12 +76,12 @@ public class NotificacionService {
     @Transactional
     public void marcarLeida(Long usuarioId, Long notificacionId) {
         Notificacion notificacion = notificacionRepository.findById(notificacionId)
-                .orElseThrow(() -> new RuntimeException("Notificación no encontrada"));
+                .orElseThrow(() -> ApiException.noEncontrado("Notificación no encontrada"));
 
         // Verificamos que la notificación realmente pertenezca a quien
         // está pidiendo marcarla como leída
         if (!notificacion.getUsuario().getId().equals(usuarioId)) {
-            throw new RuntimeException("No tienes permiso sobre esta notificación");
+            throw ApiException.prohibido("No tienes permiso sobre esta notificación");
         }
 
         notificacion.setLeida(true);

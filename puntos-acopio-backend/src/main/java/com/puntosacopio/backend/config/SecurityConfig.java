@@ -84,11 +84,6 @@ public class SecurityConfig {
                 session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
 
             .authorizeHttpRequests(auth -> auth
-            // prueba **///
-            	.requestMatchers("/api/test/perfil").authenticated() // Esta SÍ exige token válido
-            	.requestMatchers("/api/test/**").permitAll()          // El resto de /api/test sigue público
-            // prueba **//	
-            	
             	.requestMatchers("/api/catalogo/**").permitAll()
             	
             	.requestMatchers("/api/puntos/**").permitAll()
@@ -96,11 +91,6 @@ public class SecurityConfig {
                 .requestMatchers("/api/auth/login", "/api/registro").permitAll()
                 
                 .requestMatchers("/error").permitAll()
-
-                // TEMPORAL: dejamos el TestController público mientras seguimos
-                // construyendo el sistema. Lo vamos a quitar más adelante,
-                // cuando el TestController mismo se elimine del proyecto
-                .requestMatchers("/api/test/**").permitAll()
 
                 // Rutas exclusivas para ADMINISTRADOR
                 // (Spring Security ya sabe interpretar "ADMINISTRADOR" sin el

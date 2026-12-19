@@ -9,6 +9,8 @@ import com.puntosacopio.backend.dto.LoginResponse;
 import com.puntosacopio.backend.dto.RegistroRequest;
 import com.puntosacopio.backend.service.AuthService;
 
+import jakarta.validation.Valid;
+
 @RestController
 @RequestMapping("/api")
 public class AuthController {
@@ -23,14 +25,14 @@ public class AuthController {
     // @RequestBody: le dice a Spring que convierta el JSON recibido
     // automáticamente en un objeto LoginRequest
     @PostMapping("/auth/login")
-    public ResponseEntity<LoginResponse> login(@RequestBody LoginRequest request) {
+    public ResponseEntity<LoginResponse> login(@Valid @RequestBody LoginRequest request) {
         LoginResponse response = authService.login(request);
         return ResponseEntity.ok(response); // 200 OK + el token en el body
     }
 
     // POST http://localhost:8080/api/registro
     @PostMapping("/registro")
-    public ResponseEntity<String> registro(@RequestBody RegistroRequest request) {
+    public ResponseEntity<String> registro(@Valid @RequestBody RegistroRequest request) {
         authService.registrar(request);
         // 201 CREATED: el estándar HTTP correcto para "se creó un recurso nuevo"
         return ResponseEntity.status(HttpStatus.CREATED)

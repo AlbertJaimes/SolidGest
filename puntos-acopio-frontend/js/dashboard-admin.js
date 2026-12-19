@@ -71,8 +71,13 @@ botonesNav.forEach((boton) => {
 // el dashboard del responsable, lo repetimos aquí porque son archivos
 // JS independientes que no comparten estado entre sí)
 function formatearFecha(fechaIso) {
-    const fecha = new Date(fechaIso);
-    return fecha.toLocaleDateString("es-CO", {
+    if (!fechaIso) return "";
+    const texto = String(fechaIso);
+    const tieneZona = /(?:Z|[+-]\d{2}:\d{2})$/.test(texto);
+    const fecha = new Date(tieneZona ? texto : texto + "Z");
+    if (Number.isNaN(fecha.getTime())) return texto;
+    return fecha.toLocaleString("es-CO", {
+        timeZone: "America/Bogota",
         day: "2-digit", month: "2-digit", year: "numeric",
         hour: "2-digit", minute: "2-digit"
     });
